@@ -1,5 +1,6 @@
 import app from './src/app.js';
 import { connectDB } from './src/config/database.js';
+import './src/models/index.js'; // Importar modelos y asociaciones
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -10,7 +11,7 @@ const PORT = process.env.PORT || 3001;
 
 const startServer = async () => {
   try {
-    
+
     await connectDB();
     app.listen(PORT, () => {
     console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);

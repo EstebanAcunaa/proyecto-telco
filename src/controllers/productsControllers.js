@@ -1,11 +1,14 @@
 import Product from '../models/Product.js';
 import { NotFoundError, BusinessError } from '../middlewares/errorHandler.js';
+import { Op } from 'sequelize';
 
 //===== OBTENGO TODOS LOS PRODUCTOS
 
 export const getAllProductsService = async () => {
-    const products = await Product.find({ isActive: true });
-    return{
+    const products = await Product.findAll({
+        where: { isActive: true }
+    });
+    return {
         count: products.length,
         products: products,
     };
@@ -14,11 +17,11 @@ export const getAllProductsService = async () => {
 
 // ========== OBTENER PRODUCTOS POR ID
 
-export const getProductByIdService = async (id) =>{
-    const product = await Product.findById(id);
+export const getProductByIdService = async (id) => {
+    const product = await Product.findByPk(id);
 
-    if(!product || !product.isActive){
-        throw new NotFoundError ('Producto', id);
+    if (!product || !product.isActive) {
+        throw new NotFoundError('Producto', id);
     }
     return product;
 };
@@ -27,12 +30,14 @@ export const getProductByIdService = async (id) =>{
 
 export const getProductsByCategoryService = async (category) => {
     const validCategories = ['zapatillas', 'ropa', 'perfumes'];
-    if(!validCategories.includes(category.toLowerCase())){
+    if (!validCategories.includes(category.toLowerCase())) {
         throw new BusinessError('Categoria invalida. Debe ser zapatilla, perfume o ropa', 400);
     }
-    const products = await Product.find({
-        category: category.toLowerCase(),
-        isActive: true
+    const products = await Product.findAll({
+        where: {
+            category: category.toLowerCase(),
+            isActive: true
+        }
     });
     return {
         count: products.length,
@@ -45,11 +50,15 @@ export const getProductsByCategoryService = async (category) => {
 //==================== OBTENER PRODUCTOS POR MARCA
 
 export const getProductsByBrandService = async (brand) => {
-    const products = await Product.find({
-        brand: new RegExp(`^${brand}$`, 'i'),
-        isActive: true
+    const products = await Product.findAll({
+        where: {
+            brand: {
+                [Op.iLike]: brand // Case-insensitive en PostgreSQL
+            },
+            isActive: true
+        }
     });
-    return{
+    return {
         count: products.length,
         brand,
         products
@@ -60,12 +69,14 @@ export const getProductsByBrandService = async (brand) => {
 
 export const getProductsByGenderService = async (gender) => {
     const validGenders = ['hombre', 'mujer', 'unisex'];
-    if(!validGenders.includes(gender.toLowerCase())){
-        throw new BusinessError ('Genero invalido. Debe ser: hombre, mujer o unisex', 400)
+    if (!validGenders.includes(gender.toLowerCase())) {
+        throw new BusinessError('Genero invalido. Debe ser: hombre, mujer o unisex', 400);
     }
-    const products = await Product.find({
-        gender: gender.toLowerCase(),
-        isActive: true
+    const products = await Product.findAll({
+        where: {
+            gender: gender.toLowerCase(),
+            isActive: true
+        }
     });
     return {
         count: products.length,
@@ -77,70 +88,74 @@ export const getProductsByGenderService = async (gender) => {
 
 // ========== CREAR UN NUEVO PRODUCTO ==========
 export const createProductService = async (productData) => {
-  const { name, category, price, stock, brand, description, image } = productData;
+    const { name, category, price, stock, brand, description, image } = productData;
 
-  // Verificar si ya existe un producto con el mismo nombre
-  const existingProduct = await Product.findOne({
-    name: new RegExp(`^${name}$`, 'i')
-  });
+    // Verificar si ya existe un producto con el mismo nombre (case-insensitive)
+    const existingProduct = await Product.findOne({
+        where: {
+            name: {
+                [Op.iLike]: name
+            }
+        }
+    });
 
-  if (existingProduct) {
-    throw new BusinessError('Ya existe un producto con ese nombre', 409);
-  }
+    if (existingProduct) {
+        throw new BusinessError('Ya existe un producto con ese nombre', 409);
+    }
 
-  const newProduct = new Product({
-    name,
-    category,
-    price,
-    stock,
-    brand: brand || '',
-    description: description || '',
-    image: image || '',
-    isActive: true
-  });
+    const newProduct = await Product.create({
+        name,
+        category,
+        price,
+        stock,
+        brand: brand || '',
+        description: description || '',
+        image: image || '',
+        isActive: true
+    });
 
-  await newProduct.save();
-  return newProduct;
+    return newProduct;
 };
 
 // ========== ACTUALIZAR UN PRODUCTO ==========
 export const updateProductService = async (id, updateData) => {
-  const product = await Product.findById(id);
+    const product = await Product.findByPk(id);
 
-  if (!product || !product.isActive) {
-    throw new NotFoundError('Producto', id);
-  }
-
-  // Si se actualiza el nombre, verificar que no exista
-  if (updateData.name) {
-    const existingProduct = await Product.findOne({
-      name: new RegExp(`^${updateData.name}$`, 'i'),
-      _id: { $ne: id }
-    });
-
-    if (existingProduct) {
-      throw new BusinessError('Ya existe otro producto con ese nombre', 409);
+    if (!product || !product.isActive) {
+        throw new NotFoundError('Producto', id);
     }
-  }
 
-  Object.assign(product, updateData);
-  await product.save();
+    // Si se actualiza el nombre, verificar que no exista
+    if (updateData.name) {
+        const existingProduct = await Product.findOne({
+            where: {
+                name: {
+                    [Op.iLike]: updateData.name
+                },
+                id: {
+                    [Op.ne]: id
+                }
+            }
+        });
 
-  return product;
+        if (existingProduct) {
+            throw new BusinessError('Ya existe otro producto con ese nombre', 409);
+        }
+    }
+
+    await product.update(updateData);
+    return product;
 };
 
 // ========== ELIMINAR UN PRODUCTO (Soft Delete) ==========
 export const deleteProductService = async (id) => {
-  const product = await Product.findById(id);
+    const product = await Product.findByPk(id);
 
-  if (!product || !product.isActive) {
-    throw new NotFoundError('Producto', id);
-  }
+    if (!product || !product.isActive) {
+        throw new NotFoundError('Producto', id);
+    }
 
-  // Soft delete: marcamos como inactivo en lugar de eliminar
-  product.isActive = false;
-  await product.save();
-
-  return product;
+    // Soft delete: marcamos como inactivo en lugar de eliminar
+    await product.update({ isActive: false });
+    return product;
 };
-

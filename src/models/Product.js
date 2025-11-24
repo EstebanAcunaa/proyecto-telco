@@ -1,47 +1,85 @@
-import mongoose from "mongoose";
+import { DataTypes } from 'sequelize';
+import sequelize from '../config/database.js';
 
-const productSchema = new mongoose.Schema({
-    name:{
-        type: String,
-        required: [true, 'El nombre del producto es requerido'],
-        trim: true,
-        maxlength: [100, 'El nombre no puede exceder 100 caracteres'],
-    },
-    description: {
-        type: String,
-        maxlength: [500, 'La descripcion no puede superar los 500 caracteres'],
-    },
-    price: {
-        type: Number,
-        required: [true, 'El precio es requerido'],
-        min: [0, 'El precio no puede ser negativo'],
-    },
-    category: {
-        type: String,
-        required: [true, 'La categoria del producto es requerida'],
-        enum: ['zapatillas', 'ropa', 'perfumes'],
-    },
-    brand: {
-        type: String,
-        trim: true,
-    },
-    stock: {
-        type: Number,
-        required: [true, 'El stock es requerido'],
-        min: [0, 'El stock no puede ser negativo'],
-        default: 0
-    },
-    image:{
-        type: String
-    },
-    isActive: {
-        type: Boolean,
-        default: true
+const Product = sequelize.define('Product', {
+  id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true
+  },
+  name: {
+    type: DataTypes.STRING(100),
+    allowNull: false,
+    validate: {
+      notEmpty: {
+        msg: 'El nombre del producto es requerido'
+      },
+      len: {
+        args: [1, 100],
+        msg: 'El nombre no puede exceder 100 caracteres'
+      }
     }
+  },
+  description: {
+    type: DataTypes.STRING(500),
+    allowNull: true,
+    validate: {
+      len: {
+        args: [0, 500],
+        msg: 'La descripción no puede superar los 500 caracteres'
+      }
+    }
+  },
+  price: {
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: false,
+    validate: {
+      notEmpty: {
+        msg: 'El precio es requerido'
+      },
+      min: {
+        args: [0],
+        msg: 'El precio no puede ser negativo'
+      }
+    }
+  },
+  category: {
+    type: DataTypes.ENUM('zapatillas', 'ropa', 'perfumes'),
+    allowNull: false,
+    validate: {
+      notEmpty: {
+        msg: 'La categoría del producto es requerida'
+      }
+    }
+  },
+  brand: {
+    type: DataTypes.STRING(100),
+    allowNull: true
+  },
+  stock: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+    validate: {
+      min: {
+        args: [0],
+        msg: 'El stock no puede ser negativo'
+      }
+    }
+  },
+  image: {
+    type: DataTypes.STRING(500),
+    allowNull: true
+  },
+  isActive: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: true,
+    allowNull: false
+  }
 }, {
-
-    timestamps: true //Agrega createdAt y updateAT automaticamente
-    
+  tableName: 'products',
+  timestamps: true,
+  underscored: true
 });
 
-export default mongoose.model('Product', productSchema);
+export default Product;

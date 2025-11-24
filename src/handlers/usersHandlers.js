@@ -28,8 +28,8 @@ export const getUserById = async (req, res, next) => {
     try{
         const {id} = req.params;
 
-        //Validar ID con Mongoose ObjectId
-        if (!id.match(/^[0-9a-fA-F]{24}$/)) {
+        //Validar que el ID sea un número entero
+        if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
             throw new Error('ID de usuario inválido');
         }
 
@@ -69,8 +69,8 @@ export const updateUser = async (req, res, next) => {
     try{
         const {id} = req.params;
 
-        //Validar ID con Mongoose ObjectId
-        if (!id.match(/^[0-9a-fA-F]{24}$/)) {
+        //Validar que el ID sea un número entero
+        if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
             throw new Error('ID de usuario inválido');
         }
 
@@ -95,8 +95,8 @@ export const deleteUser = async (req, res, next) => {
     try{
         const {id} = req.params;
 
-        //Validar ID con Mongoose ObjectId
-        if (!id.match(/^[0-9a-fA-F]{24}$/)) {
+        //Validar que el ID sea un número entero
+        if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
             throw new Error('ID de usuario inválido');
         }
 

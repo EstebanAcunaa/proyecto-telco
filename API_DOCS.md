@@ -2,6 +2,10 @@
 
 **Base URL:** `http://localhost:3001/api`
 
+**Base de Datos:** PostgreSQL + Sequelize
+
+⚠️ **Nota:** Los IDs son números enteros (1, 2, 3...), no ObjectIds de MongoDB.
+
 ---
 
 ## 🔐 Autenticación
@@ -23,7 +27,7 @@ Content-Type: application/json
 {
   "message": "Usuario registrado exitosamente",
   "user": {
-    "id": "507f1f77bcf86cd799439011",
+    "id": 1,
     "name": "Juan Pérez",
     "email": "juan@example.com"
   },
@@ -50,7 +54,7 @@ Content-Type: application/json
   "message": "Login exitoso",
   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
   "user": {
-    "id": "507f1f77bcf86cd799439011",
+    "id": 1,
     "name": "Juan Pérez",
     "email": "juan@example.com"
   }
@@ -68,7 +72,7 @@ Authorization: Bearer {token}
 **Respuesta exitosa (200):**
 ```json
 {
-  "id": "507f1f77bcf86cd799439011",
+  "id": 1,
   "name": "Juan Pérez",
   "email": "juan@example.com"
 }
